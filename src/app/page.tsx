@@ -23,10 +23,15 @@ export default function WeatherPage() {
       }
       const data: WeatherData = await res.json();
       setWeather(data);
-    } catch (err: any) {
-      setError(err.message);
-      setWeather(null);
-    }
+    } catch (err: unknown) {
+  if (err instanceof Error) {
+    setError(err.message);
+  } else {
+    setError("Unexpected error");
+  }
+  setWeather(null);
+}
+
   };
 
   return (
@@ -36,7 +41,8 @@ export default function WeatherPage() {
         <input
           type="text"
           value={city}
-          onChange={(e) => setCity(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCity(e.target.value)}
+
           placeholder="Enter city..."
           className="px-4 py-2 rounded border border-gray-300"
         />

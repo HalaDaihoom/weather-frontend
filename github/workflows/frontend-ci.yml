@@ -1,0 +1,45 @@
+name: Frontend CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1- نسحب الكود
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # 2- نثبت Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      # 3- نسطب الباكچات ونعمل build
+      - name: Install & Build
+        run: |
+          npm install
+          npm run build
+
+      # 4- نعمل login على DockerHub باستخدام الـ secrets
+      - name: Login to DockerHub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # 5- نعمل build & push للـ Docker image بتاع الـ frontend
+      - name: Build & Push Frontend Image
+        uses: docker/build-push-action@v3
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/weather-frontend:latest
